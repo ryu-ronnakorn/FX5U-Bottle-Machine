@@ -16,44 +16,51 @@ It works in **lots of 10 good bottles**. The program handles safety interlocks, 
 
 ## 🎯 What the program does
 
-- Safe start: runs only when the **E-Stop is healthy** and the **safety door is closed**. Both are monitored every scan
-- **Sequential step control** (M10–M18) for the full injection cycle, with timers for inject (3 s) and cooling (5 s)
-- **Watchdog timers on every step**. If the mould doesn't close, open, release or reach inspection in time, the machine raises a specific alarm and stops
-- **Quality sorting**: bad bottles are pushed off by a reject actuator (Y10), and the reject is confirmed by a sensor
-- **Lot control**: a lamp turns on after 10 good bottles, the lot is logged, and the next lot starts automatically
-- **Production statistics**: total good, total NG, number of lots, number of alarms, and NG % = NG × 100 ÷ (good + NG), with overflow protection
-- **Simulated heater**: D10 ramps up 1 unit every 0.1 s while running (max 80); the cycle starts at ≥ 60
-- STOP, Reset and Clear-Data rules (data can only be cleared while stopped and not mid-injection)
+- **Safe start**: the machine starts only when the E-Stop is healthy, the safety door is closed and no alarm is latched. If Start is pressed when the machine is not ready, it simply does not start (flag M52) and no alarm is raised
+- **Run-time guarding**: opening the E-Stop (M60) or the door (M61) while running stops the machine immediately with an alarm
+- **Sequential step control** (M10–M18) for the full injection cycle, with timers for inject (3 s) and cooling (5 s). Sensor steps advance on the **rising edge** of the sensor
+- **Watchdog timer on every waiting step**: heat-up 20 s, mould close 10 s, mould open 10 s, bottle release 3 s, reach inspection 15 s, reject confirm 3 s. Each one has its own alarm (M62–M67)
+- **Quality sorting**: 0.3 s settle at inspection, then good or NG. An NG bottle is pushed off by Y10 (after 1 s, for 0.5 s) and is **counted only after the reject-confirm sensor** (X13) sees it
+- **Lot control**: after 10 good bottles the lot lamp turns on, the lot is logged, and after 3 s the next lot starts automatically
+- **Graceful STOP**: STOP is latched (M54). If the machine is mid-cycle (inject → cool → open → eject → inspect → reject), it finishes that bottle and stops at the end of the cycle. While heating up or closing the mould it stops at once
+- **Production statistics**: total good, total NG, number of lots, number of alarms, and NG % = NG × 100 ÷ (good + NG) (integer). Totals stop counting at 30,000 (flag M56)
+- **Simulated heater**: D10 ramps up 1 unit every 0.1 s while running (max 80) and down when stopped. The first cycle starts at ≥ 60 (or X3/M103)
+- **Clear data**: hold CLEAR DATA for 2 s while the machine is stopped. This clears D200–D204 and the lot counters
 
 ## ⚙️ Process Flow
 
 ```mermaid
 flowchart TD
     A([Stopped]) --> B[Start]
-    B --> C{E-Stop OK<br/>and door closed?}
-    C -- no --> AL
-    C -- yes --> D[Run: heater Y0 + conveyor Y7<br/>wait temperature ≥ 60]
+    B --> C{E-Stop OK, door closed<br/>and no alarm?}
+    C -- no --> A
+    C -- yes --> D[Run M0: heater Y0 + conveyor Y7<br/>wait temperature ≥ 60 · max 20 s]
     D --> M10[M10 Close mould · Y1]
-    M10 -->|mould closed X4| M11[M11 Inject · Y2 · 3 s]
+    M10 -->|mould closed X4 · max 10 s| M11[M11 Inject · Y2 · 3 s]
     M11 --> M12[M12 Cool · Y3 · 5 s]
     M12 --> M13[M13 Open mould · Y4]
-    M13 -->|fully open X5| M14[M14 Eject · Y5]
-    M14 -->|bottle released X6| M15[M15 To inspection]
-    M15 -->|at inspection X7| Q{Good bottle?<br/>X10}
+    M13 -->|fully open X5 · max 10 s| M14[M14 Eject · Y5]
+    M14 -->|bottle released X6 · max 3 s| M15[M15 To inspection]
+    M15 -->|at inspection X7 · max 15 s| M18[M18 Settle 0.3 s]
+    M18 --> Q{Good bottle?<br/>X10}
     Q -- good --> G[Good +1 · C0, D200]
-    Q -- bad --> R[M16 Reject pusher Y10 0.5 s<br/>NG +1 · C1, D201]
-    G --> E{10 good<br/>in lot?}
-    R --> E
+    Q -- bad --> R[M16 Reject pusher Y10<br/>after 1 s, for 0.5 s]
+    R -->|reject confirmed X13 · max 3 s| NG[NG +1 · C1, D201]
+    G --> M17[M17 End of cycle]
+    NG --> M17
+    M17 --> S{STOP<br/>requested?}
+    S -- yes --> A
+    S -- no --> E{10 good<br/>in lot?}
     E -- no --> M10
     E -- yes --> L[Lot lamp Y11 · lot +1 · log row<br/>wait 3 s, reset lot counters]
     L --> M10
-    D -. any step too slow /<br/>E-Stop / door open .-> AL[ALARM M1 · lamp Y6<br/>machine stops]
-    AL --> RS[Fix cause → Reset] --> A
+    D -. step timeout /<br/>E-Stop / door open .-> AL[ALARM M1 · lamp Y6<br/>machine stops at once]
+    AL --> RS[Fix cause → Reset<br/>only when E-Stop OK and door closed] --> A
 ```
 
-Detailed flowchart (Thai, v6):
+Detailed flowchart (Thai, matches ladder v7). Source: [`docs/flowchart_v7.mermaid`](docs/flowchart_v7.mermaid)
 
-![Flowchart](assets/flowchart_v6.png)
+![Flowchart v7](assets/flowchart_v7.png)
 
 ## 🔌 I/O List
 
@@ -117,7 +124,7 @@ GT Designer3 project: [`hmi/BottleMachine_HMI_machine.GTX`](hmi/)
 | `ladder/BottleMachine_ladder_v7.txt` | Ladder as instruction list (249 instructions) — readable without GX Works3 |
 | `ladder/BottleMachine_ladder_v7_import.csv` | Same program in GX Works3 import format |
 | `docs/*.xlsx` | Device list, process steps + special conditions, ladder explanation |
-| `docs/flowchart_v6.mermaid` | Flowchart source |
+| `docs/flowchart_v7.mermaid` | Thai flowchart source (image: `assets/flowchart_v7.png`) |
 
 ## 🔄 Development History
 
@@ -139,17 +146,22 @@ Tested in **GX Works3 simulation together with the GT Designer3 HMI simulator**,
 
 | Scenario | Expected | Result |
 |---|---|---|
-| Start with door open | Machine does not start, alarm | _TODO_ |
-| Normal cycle, all good | 10 good → lot lamp → new lot | _TODO_ |
-| Bad bottle | Reject pusher 0.5 s, NG +1, NG % updates | _TODO_ |
+| Start with door open | Machine does not start, no alarm | _TODO_ |
+| Normal cycle, all good | 10 good → lot lamp → 3 s → new lot | _TODO_ |
+| Bad bottle + reject confirmed | Pusher 0.5 s, NG +1, NG % updates | _TODO_ |
+| Bad bottle, no reject confirm | Alarm M67 after 3 s | _TODO_ |
 | Mould does not close in 10 s | Alarm M63, machine stops | _TODO_ |
 | E-Stop during injection | Immediate stop, alarm M60 | _TODO_ |
-| Clear data while running | No effect | _TODO_ |
+| STOP during cooling | Bottle cycle finishes, then the machine stops | _TODO_ |
+| Reset while door still open | Alarm stays | _TODO_ |
+| Clear data: tap / hold 2 s while stopped / while running | No effect / cleared / no effect | _TODO_ |
 
 ## ⚠️ Limitations
 
 - Simulation only, not yet run on a physical machine or real sensors
 - Temperature is simulated with a counter (D10), not a real thermocouple / analog input
+- Sensor steps use rising edges. On a real machine, a sensor that is already ON when its step starts (e.g. mould already closed at Start) would not advance the step and would end in a timeout alarm
+- M52 (start while not ready) and M56 (totals at limit) are set but not used anywhere else in the ladder. If the HMI doesn't display them either, they can be removed
 
 ## 🔮 Future Improvements
 
