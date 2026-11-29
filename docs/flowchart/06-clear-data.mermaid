@@ -1,0 +1,31 @@
+---
+title: หน้า 6 · ล้างข้อมูล (CLEAR DATA)
+---
+flowchart TD
+    S@{ shape: stadium, label: "หน้าจอ HMI หน้า 2" }
+    CL@{ shape: sl-rect, label: "กด CLEAR DATA ค้าง<br/>M110" }
+    STOPPED@{ shape: diam, label: "เครื่องหยุด?<br/>M0 ดับ" }
+    T17@{ shape: delay, label: "T17 นับ 2 วินาที" }
+    HOLD@{ shape: diam, label: "กดค้างครบ<br/>2 วินาที?" }
+    NO@{ shape: stadium, label: "ไม่มีผล<br/>ข้อมูลยังอยู่" }
+    M51@{ shape: rect, label: "M51 ติด" }
+    FM@{ shape: rect, label: "FMOV 0 → D200–D204<br/>ขวดดี ขวดเสีย ล็อต<br/>จำนวน Alarm และ % เสีย<br/>RST C0, C1" }
+    DISP@{ shape: curv-trap, label: "HMI ล้างตารางประวัติ<br/>ตัวเลขทุกช่องเป็น 0" }
+    X@{ shape: stadium, label: "ล้างข้อมูลเสร็จ" }
+
+    S --> CL --> STOPPED
+    STOPPED -- "ไม่ใช่" --> NO
+    STOPPED -- "ใช่" --> T17 --> HOLD
+    HOLD -- "ไม่ใช่ ปล่อยก่อน" --> NO
+    HOLD -- "ใช่" --> M51 --> FM --> DISP --> X
+    classDef io fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef man fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef tmr fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef alm fill:#ffebee,stroke:#c62828,color:#b71c1c
+    classDef hmi fill:#f3e5f5,stroke:#6a1b9a,color:#4a148c
+    classDef con fill:#ffffff,stroke:#424242,color:#212121
+    classDef term fill:#eceff1,stroke:#37474f,color:#263238
+    class CL man
+    class T17 tmr
+    class DISP hmi
+    class S,NO,X term

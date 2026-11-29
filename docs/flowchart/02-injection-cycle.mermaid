@@ -1,0 +1,60 @@
+---
+title: หน้า 2 · รอบการฉีด 1 ขวด (M10–M15)
+---
+flowchart TD
+    E@{ shape: stadium, label: "เริ่มรอบการฉีด<br/>จากหน้า 1" }
+    M10@{ shape: rect, label: "M10 ปิดแม่พิมพ์" }
+    Y1@{ shape: lean-r, label: "Y1 แคลมป์ ON" }
+    CL@{ shape: diam, label: "ปิดสนิท?<br/>X4 / M104<br/>ขอบขาขึ้น" }
+    T11@{ shape: diam, label: "T11 ครบ<br/>10 วินาที?" }
+    A63@{ shape: circle, label: "หน้า 4<br/>M63" }
+    M11@{ shape: rect, label: "M11 ฉีดพลาสติก" }
+    Y2@{ shape: lean-r, label: "Y2 ฉีด ON<br/>Y1 ค้าง" }
+    T0@{ shape: delay, label: "T0 3 วินาที" }
+    M12@{ shape: rect, label: "M12 หล่อเย็น" }
+    Y3@{ shape: lean-r, label: "Y3 หล่อเย็น ON<br/>Y1 ค้าง" }
+    T1@{ shape: delay, label: "T1 5 วินาที" }
+    M13@{ shape: rect, label: "M13 เปิดแม่พิมพ์" }
+    Y4@{ shape: lean-r, label: "Y4 เปิดแม่พิมพ์ ON<br/>Y1 OFF" }
+    OP@{ shape: diam, label: "เปิดสุด?<br/>X5 / M105<br/>ขอบขาขึ้น" }
+    T12@{ shape: diam, label: "T12 ครบ<br/>10 วินาที?" }
+    A64@{ shape: circle, label: "หน้า 4<br/>M64" }
+    M14@{ shape: rect, label: "M14 กระทุ้งขวด" }
+    Y5@{ shape: lean-r, label: "Y5 กระทุ้ง ON" }
+    EJ@{ shape: diam, label: "ขวดหลุด?<br/>X6 / M106<br/>ขอบขาขึ้น" }
+    T10@{ shape: diam, label: "T10 ครบ<br/>3 วินาที?" }
+    A62@{ shape: circle, label: "หน้า 4<br/>M62" }
+    M15@{ shape: rect, label: "M15 ส่งขวดไปจุดตรวจ<br/>บนคอนเวเยอร์" }
+    AT@{ shape: diam, label: "ถึงจุดตรวจ?<br/>X7 / M107<br/>ขอบขาขึ้น" }
+    T13@{ shape: diam, label: "T13 ครบ<br/>15 วินาที?" }
+    A65@{ shape: circle, label: "หน้า 4<br/>M65" }
+    X@{ shape: stadium, label: "จบรอบการฉีด<br/>ไปตรวจคุณภาพ หน้า 3" }
+
+    E --> M10 --> Y1 --> CL
+    CL -- "ยัง" --> T11
+    T11 -- "ยัง" --> CL
+    T11 -- "ครบ" --> A63
+    CL -- "ใช่" --> M11 --> Y2 --> T0 --> M12 --> Y3 --> T1 --> M13 --> Y4 --> OP
+    OP -- "ยัง" --> T12
+    T12 -- "ยัง" --> OP
+    T12 -- "ครบ" --> A64
+    OP -- "ใช่" --> M14 --> Y5 --> EJ
+    EJ -- "ยัง" --> T10
+    T10 -- "ยัง" --> EJ
+    T10 -- "ครบ" --> A62
+    EJ -- "ใช่" --> M15 --> AT
+    AT -- "ยัง" --> T13
+    T13 -- "ยัง" --> AT
+    T13 -- "ครบ" --> A65
+    AT -- "ใช่" --> X
+    classDef io fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef man fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef tmr fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef alm fill:#ffebee,stroke:#c62828,color:#b71c1c
+    classDef hmi fill:#f3e5f5,stroke:#6a1b9a,color:#4a148c
+    classDef con fill:#ffffff,stroke:#424242,color:#212121
+    classDef term fill:#eceff1,stroke:#37474f,color:#263238
+    class Y1,Y2,Y3,Y4,Y5 io
+    class T0,T1,T10,T11,T12,T13 tmr
+    class A62,A63,A64,A65 alm
+    class E,X term

@@ -58,9 +58,22 @@ flowchart TD
     AL --> RS[Fix cause → Reset<br/>only when E-Stop OK and door closed] --> A
 ```
 
-Detailed flowchart (Thai, matches ladder v7). Source: [`docs/flowchart_v7.mermaid`](docs/flowchart_v7.mermaid)
+### Detailed flowchart (Thai, 7 pages, ISO 5807 symbols)
 
-![Flowchart v7](assets/flowchart_v7.png)
+📄 **[Open the full flowchart →](docs/FLOWCHART.md)**
+
+| Page | Content |
+|---|---|
+| 0 | Symbol legend |
+| 1 | Overview and start-up: ready check, heat-up, main loop, lot completion |
+| 2 | Injection cycle M10–M15 with step timeouts |
+| 3 | Inspection and reject sorting M18 / M16 / M17 |
+| 4 | Alarm detection and Reset |
+| 5 | Graceful STOP |
+| 6 | Clear data |
+| 7 | Background tasks: statistics, simulated temperature, event counters |
+
+<a href="docs/FLOWCHART.md"><img src="assets/flowchart/01-main.png" alt="Flowchart page 1" width="320"></a>
 
 ## 🔌 I/O List
 
@@ -124,7 +137,7 @@ GT Designer3 project: [`hmi/BottleMachine_HMI_machine.GTX`](hmi/)
 | `ladder/BottleMachine_ladder_v7.txt` | Ladder as instruction list (249 instructions) — readable without GX Works3 |
 | `ladder/BottleMachine_ladder_v7_import.csv` | Same program in GX Works3 import format |
 | `docs/*.xlsx` | Device list, process steps + special conditions, ladder explanation |
-| `docs/flowchart_v7.mermaid` | Thai flowchart source (image: `assets/flowchart_v7.png`) |
+| `docs/FLOWCHART.md` | Thai flowchart, 7 pages + legend (sources in `docs/flowchart/`, images in `assets/flowchart/`) |
 
 ## 🔄 Development History
 

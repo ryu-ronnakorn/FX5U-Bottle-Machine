@@ -1,0 +1,46 @@
+---
+title: หน้า 4 · Alarm และ Reset
+---
+flowchart TD
+    S@{ shape: stadium, label: "เฝ้าระวังทุกสแกน<br/>มาจากหน้า 1, 2, 3" }
+    D1@{ shape: diam, label: "เครื่องเดิน M0<br/>และ E-Stop<br/>ไม่ปกติ?" }
+    S60@{ shape: rect, label: "SET M60<br/>E-Stop" }
+    D2@{ shape: diam, label: "เครื่องเดิน M0<br/>และประตูเปิด?" }
+    S61@{ shape: rect, label: "SET M61<br/>ประตู" }
+    D3@{ shape: diam, label: "ตัวจับเวลา<br/>เฝ้าสเต็ปครบ?" }
+    ST@{ shape: rect, label: "SET ตามตัวที่ครบ<br/>T10 → M62 ขวดไม่หลุด<br/>T11 → M63 ปิดแม่พิมพ์ไม่ได้<br/>T12 → M64 เปิดแม่พิมพ์ไม่ได้<br/>T13 → M65 ขวดไม่ถึงจุดตรวจ<br/>T14 → M66 อุณหภูมิไม่ถึง<br/>T16 → M67 ปัดขวดไม่สำเร็จ" }
+    OK@{ shape: stadium, label: "ไม่มี Alarm<br/>สแกนถัดไป" }
+    J@{ shape: f-circ, label: "" }
+    M1@{ shape: rect, label: "M1 ติด<br/>Alarm ค้าง" }
+    Y6@{ shape: lean-r, label: "Y6 ไฟ Alarm ON" }
+    CNT@{ shape: curv-trap, label: "D203 จำนวน Alarm +1<br/>แสดงบน HMI" }
+    HALT@{ shape: rect, label: "M0 ดับ หยุดทันที<br/>ล้างสเต็ป M10–M20<br/>ยอด GOOD/NG ยังอยู่" }
+    FIX@{ shape: trap-t, label: "ผู้ใช้แก้สาเหตุ" }
+    RS@{ shape: sl-rect, label: "กด Reset<br/>X11 / M109" }
+    OKR@{ shape: diam, label: "E-Stop ปกติ<br/>และประตูปิด?" }
+    CLR@{ shape: rect, label: "ZRST M60–M67<br/>M1 ดับ" }
+    Y6F@{ shape: lean-r, label: "Y6 ไฟ Alarm OFF" }
+    X@{ shape: stadium, label: "เครื่องหยุด<br/>กด Start ที่หน้า 1<br/>นับต่อจากเดิม" }
+
+    S --> D1
+    D1 -- "ใช่" --> S60 --> J
+    D1 -- "ไม่ใช่" --> D2
+    D2 -- "ใช่" --> S61 --> J
+    D2 -- "ไม่ใช่" --> D3
+    D3 -- "ใช่" --> ST --> J
+    D3 -- "ไม่ใช่" --> OK
+    J --> M1 --> Y6 --> CNT --> HALT --> FIX --> RS --> OKR
+    OKR -- "ไม่ใช่" --> FIX
+    OKR -- "ใช่" --> CLR --> Y6F --> X
+    classDef io fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef man fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef tmr fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef alm fill:#ffebee,stroke:#c62828,color:#b71c1c
+    classDef hmi fill:#f3e5f5,stroke:#6a1b9a,color:#4a148c
+    classDef con fill:#ffffff,stroke:#424242,color:#212121
+    classDef term fill:#eceff1,stroke:#37474f,color:#263238
+    class S60,S61,ST,M1 alm
+    class Y6,Y6F io
+    class CNT hmi
+    class FIX,RS man
+    class S,OK,X term

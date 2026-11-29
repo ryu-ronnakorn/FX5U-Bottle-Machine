@@ -1,0 +1,41 @@
+---
+title: หน้า 3 · ตรวจคุณภาพและคัดแยก (M18, M16, M17)
+---
+flowchart TD
+    E@{ shape: stadium, label: "เริ่มตรวจคุณภาพ<br/>จากหน้า 2" }
+    M18@{ shape: rect, label: "M18 ขวดอยู่ที่จุดตรวจ" }
+    T15@{ shape: delay, label: "T15 รอ 0.3 วินาที" }
+    GOOD@{ shape: diam, label: "ขวดดี?<br/>X10 / M108" }
+    M58@{ shape: rect, label: "M58 นับขวดดี<br/>C0 +1<br/>D200 +1 ถ้า D210 < 30000" }
+    M16@{ shape: rect, label: "M16 คัดขวดเสีย" }
+    T2@{ shape: delay, label: "T2 รอ 1 วินาที<br/>ให้ขวดถึงตัวปัด" }
+    Y10@{ shape: lean-r, label: "Y10 ตัวปัด ON" }
+    T3@{ shape: delay, label: "T3 0.5 วินาที" }
+    Y10F@{ shape: lean-r, label: "Y10 ตัวปัด OFF" }
+    CF@{ shape: diam, label: "ยืนยันปัดแล้ว?<br/>X13 / M112<br/>ขอบขาขึ้น" }
+    T16@{ shape: diam, label: "T16 ครบ 3 วินาที?<br/>นับหลัง T2 ครบ" }
+    A67@{ shape: circle, label: "หน้า 4<br/>M67" }
+    M57@{ shape: rect, label: "M57 นับขวดเสีย<br/>C1 +1<br/>D201 +1 ถ้า D210 < 30000" }
+    J@{ shape: f-circ, label: "" }
+    M17@{ shape: rect, label: "M17 จบรอบ" }
+    X@{ shape: stadium, label: "กลับหน้า 1<br/>ตรวจ STOP และล็อต" }
+
+    E --> M18 --> T15 --> GOOD
+    GOOD -- "ดี" --> M58 --> J
+    GOOD -- "เสีย" --> M16 --> T2 --> Y10 --> T3 --> Y10F --> CF
+    CF -- "ยัง" --> T16
+    T16 -- "ยัง" --> CF
+    T16 -- "ครบ" --> A67
+    CF -- "ใช่" --> M57 --> J
+    J --> M17 --> X
+    classDef io fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef man fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef tmr fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef alm fill:#ffebee,stroke:#c62828,color:#b71c1c
+    classDef hmi fill:#f3e5f5,stroke:#6a1b9a,color:#4a148c
+    classDef con fill:#ffffff,stroke:#424242,color:#212121
+    classDef term fill:#eceff1,stroke:#37474f,color:#263238
+    class Y10,Y10F io
+    class T15,T2,T3,T16 tmr
+    class A67 alm
+    class E,X term

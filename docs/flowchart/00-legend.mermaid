@@ -1,0 +1,36 @@
+---
+title: สัญลักษณ์ที่ใช้ (ISO 5807)
+---
+flowchart TD
+    L1@{ shape: stadium, label: "Terminal<br/>จุดเริ่ม / จุดจบ" }
+    L2@{ shape: rect, label: "Process<br/>การทำงานของ PLC<br/>SET / RST / คำนวณ" }
+    L3@{ shape: diam, label: "Decision<br/>ตัดสินใจ ใช่ / ไม่ใช่" }
+    L4@{ shape: lean-r, label: "Input / Output<br/>สั่งเอาต์พุต Y" }
+    L5@{ shape: sl-rect, label: "Manual Input<br/>ผู้ใช้กดปุ่ม<br/>ปุ่มจริง X หรือปุ่มบนจอ M" }
+    L6@{ shape: delay, label: "Delay<br/>ตัวตั้งเวลา T" }
+    L7@{ shape: fr-rect, label: "Predefined Process<br/>ขั้นตอนย่อยในหน้าอื่น" }
+    L8@{ shape: curv-trap, label: "Display<br/>แสดงผลบนจอ HMI" }
+    L9@{ shape: trap-t, label: "Manual Operation<br/>ผู้ใช้ทำเอง เช่น แก้สาเหตุ" }
+    L10@{ shape: circle, label: "A" }
+    L10T@{ shape: text, label: "Connector ในหน้าเดียวกัน<br/>ตัวอักษรเดียวกัน = จุดเดียวกัน" }
+    L11@{ shape: circle, label: "หน้า 4" }
+    L11T@{ shape: text, label: "Connector ไปหน้าอื่น" }
+    L12@{ shape: f-circ, label: "" }
+    L12T@{ shape: text, label: "Junction จุดรวมเส้น" }
+    L1 ~~~ L5 ~~~ L9
+    L2 ~~~ L6 ~~~ L10 ~~~ L10T
+    L3 ~~~ L7 ~~~ L11 ~~~ L11T
+    L4 ~~~ L8 ~~~ L12 ~~~ L12T
+    classDef io fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef man fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef tmr fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef alm fill:#ffebee,stroke:#c62828,color:#b71c1c
+    classDef hmi fill:#f3e5f5,stroke:#6a1b9a,color:#4a148c
+    classDef con fill:#ffffff,stroke:#424242,color:#212121
+    classDef term fill:#eceff1,stroke:#37474f,color:#263238
+    class L4 io
+    class L5,L9 man
+    class L6 tmr
+    class L8 hmi
+    class L1 term
+    class L10,L11 con

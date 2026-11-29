@@ -1,0 +1,55 @@
+---
+title: หน้า 1 · ภาพรวมและการเดินเครื่อง
+---
+flowchart TD
+    S@{ shape: stadium, label: "เริ่ม<br/>เครื่องหยุด M0 ดับ" }
+    START@{ shape: sl-rect, label: "กด Start<br/>X0 / M100" }
+    RDY@{ shape: diam, label: "E-Stop ปกติ<br/>ประตูปิด<br/>ไม่มี Alarm?" }
+    NR@{ shape: rect, label: "M52 ติด<br/>เครื่องไม่เดิน<br/>ไม่เกิด Alarm" }
+    RUN@{ shape: rect, label: "M0 ติด<br/>เดินเครื่อง" }
+    OUT1@{ shape: lean-r, label: "Y0 ฮีตเตอร์ ON<br/>Y7 คอนเวเยอร์ ON" }
+    G4@{ shape: circle, label: "หน้า 4" }
+    TEMP@{ shape: diam, label: "อุณหภูมิถึง?<br/>D10 ≥ 60<br/>หรือ X3 / M103" }
+    T14@{ shape: diam, label: "T14 ครบ<br/>20 วินาที?" }
+    A66@{ shape: circle, label: "หน้า 4<br/>M66" }
+    FIRST@{ shape: rect, label: "SET M10, M20<br/>เริ่มรอบแรก" }
+    CA1@{ shape: circle, label: "A" }
+    CYC@{ shape: fr-rect, label: "รอบการฉีด 1 ขวด<br/>หน้า 2" }
+    QC@{ shape: fr-rect, label: "ตรวจคุณภาพและคัดแยก<br/>หน้า 3" }
+    STP@{ shape: diam, label: "มีคำสั่ง<br/>STOP ค้าง?<br/>M54" }
+    P5@{ shape: circle, label: "หน้า 5" }
+    LOT@{ shape: diam, label: "ขวดดี<br/>ครบล็อต?<br/>C0 = 10" }
+    NEXT@{ shape: rect, label: "SET M10<br/>เริ่มรอบถัดไป" }
+    CA2@{ shape: circle, label: "A" }
+    LAMP@{ shape: lean-r, label: "Y11 ไฟครบล็อต ON" }
+    LOG@{ shape: curv-trap, label: "D202 จำนวนล็อต +1<br/>HMI บันทึกประวัติ 1 แถว" }
+    T4@{ shape: delay, label: "T4 รอ 3 วินาที" }
+    RST@{ shape: rect, label: "RST C0, C1<br/>Y11 OFF<br/>SET M10" }
+    CA3@{ shape: circle, label: "A" }
+
+    S --> START --> RDY
+    RDY -- "ไม่ใช่" --> NR --> S
+    RDY -- "ใช่" --> RUN --> OUT1 --> TEMP
+    RUN -. "เฝ้าระวังทุกสแกน" .-> G4
+    TEMP -- "ยัง" --> T14
+    T14 -- "ยัง" --> TEMP
+    T14 -- "ครบ" --> A66
+    TEMP -- "ถึง" --> FIRST --> CA1 --> CYC --> QC --> STP
+    STP -- "มี" --> P5
+    STP -- "ไม่มี" --> LOT
+    LOT -- "ยังไม่ครบ" --> NEXT --> CA2
+    LOT -- "ครบ" --> LAMP --> LOG --> T4 --> RST --> CA3
+    classDef io fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef man fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef tmr fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef alm fill:#ffebee,stroke:#c62828,color:#b71c1c
+    classDef hmi fill:#f3e5f5,stroke:#6a1b9a,color:#4a148c
+    classDef con fill:#ffffff,stroke:#424242,color:#212121
+    classDef term fill:#eceff1,stroke:#37474f,color:#263238
+    class START man
+    class OUT1,LAMP io
+    class T4,T14 tmr
+    class LOG hmi
+    class A66 alm
+    class S term
+    class CA1,CA2,CA3,G4,P5 con

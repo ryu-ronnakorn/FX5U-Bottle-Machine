@@ -1,0 +1,34 @@
+---
+title: หน้า 5 · หยุดเครื่อง (STOP)
+---
+flowchart TD
+    S@{ shape: stadium, label: "ขณะเครื่องเดิน" }
+    ST@{ shape: sl-rect, label: "กด STOP<br/>X12 / M111" }
+    M54@{ shape: rect, label: "SET M54<br/>คำสั่งหยุดค้าง" }
+    MID@{ shape: diam, label: "อยู่ในสเต็ป<br/>M11–M16<br/>หรือ M18?" }
+    FIN@{ shape: rect, label: "ทำขวดนั้นต่อจนถึง M17<br/>ไม่เริ่มรอบใหม่" }
+    J@{ shape: f-circ, label: "" }
+    M55@{ shape: rect, label: "M55 ติด<br/>M0 ดับ" }
+    CLR@{ shape: rect, label: "ล้างสเต็ป M10–M20<br/>RST M54" }
+    OFF@{ shape: lean-r, label: "Y0, Y7 และ<br/>เอาต์พุตสเต็ป OFF" }
+    COOL@{ shape: rect, label: "D10 ลดลง 1<br/>ทุก 0.1 วินาที" }
+    LOTF@{ shape: diam, label: "ล็อตครบ<br/>ค้างอยู่?<br/>C0 = 10" }
+    NOTE@{ shape: rect, label: "Y11 ค้าง<br/>กด Start ครั้งถัดไป<br/>จะ RST C0, C1 ก่อน" }
+    X@{ shape: stadium, label: "เครื่องหยุด<br/>GOOD/NG ของล็อตยังอยู่<br/>กลับหน้า 1" }
+
+    S --> ST --> M54 --> MID
+    MID -- "ใช่" --> FIN --> J
+    MID -- "ไม่ใช่<br/>รออุณหภูมิ / M10 / M17" --> J
+    J --> M55 --> CLR --> OFF --> COOL --> LOTF
+    LOTF -- "ใช่" --> NOTE --> X
+    LOTF -- "ไม่ใช่" --> X
+    classDef io fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef man fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef tmr fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef alm fill:#ffebee,stroke:#c62828,color:#b71c1c
+    classDef hmi fill:#f3e5f5,stroke:#6a1b9a,color:#4a148c
+    classDef con fill:#ffffff,stroke:#424242,color:#212121
+    classDef term fill:#eceff1,stroke:#37474f,color:#263238
+    class ST man
+    class OFF io
+    class S,X term

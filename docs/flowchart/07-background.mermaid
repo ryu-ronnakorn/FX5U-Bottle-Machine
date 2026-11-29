@@ -1,0 +1,69 @@
+---
+title: หน้า 7 · งานเบื้องหลังที่ทำทุกสแกน
+---
+flowchart LR
+    subgraph EVT["ตัวนับเหตุการณ์"]
+        direction TB
+        SC@{ shape: stadium, label: "ทุกสแกน" }
+        EC@{ shape: diam, label: "C0 เพิ่งครบล็อต?<br/>ขอบขาขึ้น" }
+        LOTC@{ shape: rect, label: "D202 จำนวนล็อต +1<br/>สูงสุด 32767" }
+        J4@{ shape: f-circ, label: "" }
+        EA@{ shape: diam, label: "M1 เพิ่งติด?<br/>ขอบขาขึ้น" }
+        ALC@{ shape: rect, label: "D203 จำนวน Alarm +1<br/>สูงสุด 32767" }
+        J5@{ shape: f-circ, label: "" }
+        SC --> EC
+        EC -- "ใช่" --> LOTC --> J4
+        EC -- "ไม่ใช่" --> J4
+        J4 --> EA
+        EA -- "ใช่" --> ALC --> J5
+        EA -- "ไม่ใช่" --> J5
+    end
+    subgraph TEMPS["อุณหภูมิจำลอง"]
+        direction TB
+        SB@{ shape: stadium, label: "ทุก 0.1 วินาที<br/>SM410" }
+        H@{ shape: diam, label: "ฮีตเตอร์<br/>Y0 ON?" }
+        HI@{ shape: diam, label: "D10 < 80?" }
+        INC@{ shape: rect, label: "D10 + 1" }
+        LO@{ shape: diam, label: "D10 > 0?" }
+        DEC@{ shape: rect, label: "D10 − 1" }
+        J3@{ shape: f-circ, label: "" }
+        SHOWT@{ shape: curv-trap, label: "แสดงอุณหภูมิ<br/>บน HMI" }
+        SB --> H
+        H -- "ใช่" --> HI
+        HI -- "ใช่" --> INC --> J3
+        HI -- "ไม่ใช่" --> J3
+        H -- "ไม่ใช่" --> LO
+        LO -- "ใช่" --> DEC --> J3
+        LO -- "ไม่ใช่" --> J3
+        J3 --> SHOWT
+    end
+    subgraph STAT["สถิติการผลิต"]
+        direction TB
+        SA@{ shape: stadium, label: "ทุกสแกน SM400" }
+        CP@{ shape: rect, label: "D0 = C0<br/>D1 = C1" }
+        SUM@{ shape: rect, label: "D210 = D200 + D201<br/>ยอดรวมทั้งหมด" }
+        Z@{ shape: diam, label: "D210 > 0?" }
+        PCT@{ shape: rect, label: "D204 = D201 × 100 ÷ D210<br/>% ของเสีย ปัดเศษทิ้ง" }
+        PCT0@{ shape: rect, label: "D204 = 0" }
+        J1@{ shape: f-circ, label: "" }
+        LIM@{ shape: diam, label: "D210 ≥ 30000?" }
+        M56@{ shape: rect, label: "M56 ON<br/>หยุดนับ D200, D201" }
+        J2@{ shape: f-circ, label: "" }
+        SHOW@{ shape: curv-trap, label: "แสดง GOOD, NG<br/>และ % เสีย บน HMI" }
+        SA --> CP --> SUM --> Z
+        Z -- "ใช่" --> PCT --> J1
+        Z -- "ไม่ใช่" --> PCT0 --> J1
+        J1 --> LIM
+        LIM -- "ใช่" --> M56 --> J2
+        LIM -- "ไม่ใช่" --> J2
+        J2 --> SHOW
+    end
+    classDef io fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef man fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef tmr fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef alm fill:#ffebee,stroke:#c62828,color:#b71c1c
+    classDef hmi fill:#f3e5f5,stroke:#6a1b9a,color:#4a148c
+    classDef con fill:#ffffff,stroke:#424242,color:#212121
+    classDef term fill:#eceff1,stroke:#37474f,color:#263238
+    class SHOW,SHOWT hmi
+    class SA,SB,SC term
