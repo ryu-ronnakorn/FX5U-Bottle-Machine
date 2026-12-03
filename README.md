@@ -171,15 +171,15 @@ Tested in **GX Works3 simulation together with the GT Designer3 HMI simulator**,
 
 | Scenario | Expected | Result |
 |---|---|---|
-| Start with door open | Machine does not start, no alarm | _TODO_ |
-| Normal cycle, all good | 10 good → lot lamp → 3 s → new lot | _TODO_ |
-| Bad bottle + reject confirmed | Pusher 0.5 s, NG +1, NG % updates | _TODO_ |
-| Bad bottle, no reject confirm | Alarm M67 after 3 s | _TODO_ |
-| Mould does not close in 10 s | Alarm M63, machine stops | _TODO_ |
-| E-Stop during injection | Immediate stop, alarm M60 | _TODO_ |
-| STOP during cooling | Bottle cycle finishes, then the machine stops | _TODO_ |
-| Reset while door still open | Alarm stays | _TODO_ |
-| Clear data: tap / hold 2 s while stopped / while running | No effect / cleared / no effect | _TODO_ |
+| Start with door open | Machine does not start, no alarm | ✅ Pass |
+| Normal cycle, all good | 10 good → lot lamp → 3 s → new lot | ✅ Pass |
+| Bad bottle + reject confirmed | Pusher 0.5 s, NG +1, NG % updates | ✅ Pass |
+| Bad bottle, no reject confirm | Alarm M67 after 3 s | ✅ Pass |
+| Mould does not close in 10 s | Alarm M63, machine stops | ✅ Pass |
+| E-Stop during injection | Immediate stop, alarm M60 | ✅ Pass |
+| STOP during cooling | Bottle cycle finishes, then the machine stops | ✅ Pass |
+| Reset while door still open | Alarm stays | ✅ Pass |
+| Clear data: tap / hold 2 s while stopped / while running | No effect / cleared / no effect | ✅ Pass |
 
 ## ⚠️ Limitations
 
