@@ -126,7 +126,19 @@ GT Designer3 project: [`hmi/BottleMachine_HMI_machine.GTX`](hmi/)
 - **Page 1 – Operation:** Start / Stop / Reset, simulated sensor buttons, step lamps, output lamps, inject and cooling timers, good / NG counters, temperature, alarm lamp
 - **Page 2 – Production data:** totals, lots, alarm count, NG %, lot history table, CLEAR DATA
 
-<!-- TODO: add screenshots of HMI page 1 and 2 to assets/ and show them here -->
+Screenshots from the GT Designer3 simulator running with GX Works3:
+
+| | |
+|---|---|
+| ![HMI idle](assets/hmi/hmi-idle.png) | ![HMI running](assets/hmi/hmi-running.png) |
+| *Idle: all outputs off, counters at 0* | *Running: hopper feeding (green), conveyor Y7 on, RUN lamp lit* |
+| ![HMI mould open](assets/hmi/hmi-mould-open.png) | ![HMI alarm](assets/hmi/hmi-alarm.png) |
+| *Mould open (Y4) and conveyor (Y7) active* | *Alarm state: ALM lamp lit, machine stopped* |
+
+### Ladder monitor
+
+![GX Works3 ladder monitor](assets/hmi/ladder-monitor.png)
+*GX Works3 monitor mode during simulation: start/run latch (M0), lot-complete set/reset (M1, C0, C1), and step start (M10, M20).*
 
 ## 📁 Repository
 
