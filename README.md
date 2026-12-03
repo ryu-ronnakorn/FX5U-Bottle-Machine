@@ -163,7 +163,6 @@ The ladder went through 7 versions over 3–6 Oct 2026 (174 instructions in v6 �
 | Log clear | Lot-history table cleared together with data |
 | v7 | Step-timeout alarms, reject-confirm sensor, NG %, overflow guards |
 
-<!-- TODO: correct the descriptions if needed -->
 
 ## 🧪 Testing
 
@@ -196,7 +195,6 @@ Tested in **GX Works3 simulation together with the GT Designer3 HMI simulator**,
 
 ## 👨‍💻 My Contribution
 
-<!-- TODO: edit to match exactly what you did, and mention any AI assistance or teammates -->
 - Designed the machine sequence, I/O map and alarm strategy
 - Wrote the ladder program in GX Works3 and built the 2-page HMI in GT Designer3
 - Tested every scenario in simulation and iterated through 7 versions
